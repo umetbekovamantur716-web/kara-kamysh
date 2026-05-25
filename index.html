@@ -1,0 +1,984 @@
+<html lang="ky">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Жайлоо — Боз үйлөрдөгү эс алуу жайы</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1510;
+    --ink:#f7f3ec;
+    --moss:#3d5a3a;
+    --leaf:#6b8f5e;
+    --sand:#d9c3a0;
+    --rust:#b9572a;
+    --gold:#d8a85d;
+  }
+  *{-webkit-font-smoothing:antialiased;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.serif{font-family:'Playfair Display',serif;}
+  .grain{
+    position:relative;
+  }
+  .grain::before{
+    content:"";
+    position:absolute;inset:0;pointer-events:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.4 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity:.12;mix-blend-mode:overlay;
+  }
+  .hero-bg{
+    background:
+      radial-gradient(1200px 600px at 20% 10%, rgba(107,143,94,.35), transparent 60%),
+      radial-gradient(900px 500px at 90% 80%, rgba(217,168,93,.25), transparent 60%),
+      linear-gradient(180deg,#0c120d 0%, #121a14 60%, #0f1510 100%);
+  }
+  .mountains{
+    position:absolute;inset:auto 0 0 0;
+    height:100%;pointer-events:none;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,var(--rust),var(--gold));
+    color:#1a120a;font-weight:600;
+    transition:transform .3s ease, box-shadow .3s ease;
+    box-shadow:0 10px 30px -10px rgba(185,87,42,.6);
+  }
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 18px 40px -12px rgba(185,87,42,.8);}
+  .btn-ghost{
+    border:1px solid rgba(247,243,236,.25);
+    color:var(--ink);
+    transition:all .3s ease;
+  }
+  .btn-ghost:hover{background:rgba(247,243,236,.08); border-color:rgba(247,243,236,.5);}
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+    border:1px solid rgba(255,255,255,.08);
+    backdrop-filter: blur(10px);
+    transition: transform .5s ease, border-color .5s ease;
+  }
+  .card:hover{transform:translateY(-6px); border-color:rgba(217,168,93,.4);}
+  .price-card{
+    background:linear-gradient(160deg, rgba(61,90,58,.25), rgba(15,21,16,.5));
+    border:1px solid rgba(107,143,94,.35);
+    position:relative;overflow:hidden;
+  }
+  .price-card::after{
+    content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(135deg, rgba(216,168,93,.4), transparent 40%);
+    mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);
+    -webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    padding:1px;
+  }
+  .tag{
+    display:inline-flex;align-items:center;gap:.4rem;
+    font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;
+    color:var(--gold);
+  }
+  .tag .dot{width:6px;height:6px;border-radius:99px;background:var(--gold);}
+  .nav-link{position:relative;padding:.35rem 0;}
+  .nav-link::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+    background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .4s ease;
+  }
+  .nav-link:hover::after{transform:scaleX(1);transform-origin:left;}
+  .divider{
+    height:1px;background:linear-gradient(90deg,transparent,rgba(216,168,93,.5),transparent);
+  }
+  .chip{
+    background:rgba(107,143,94,.15);border:1px solid rgba(107,143,94,.35);
+    color:#cfe0c1;font-size:.8rem;padding:.35rem .75rem;border-radius:99px;
+  }
+  .reveal{opacity:0;transform:translateY(30px);transition:all 1s ease;}
+  .reveal.show{opacity:1;transform:translateY(0);}
+  .modal{
+    position:fixed;inset:0;background:rgba(5,8,6,.7);backdrop-filter:blur(14px);
+    display:none;align-items:center;justify-content:center;z-index:100;padding:1rem;
+  }
+  .modal.open{display:flex; animation:fade .3s ease;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .float-slow{animation:float 8s ease-in-out infinite;}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+  .yurt-svg{filter:drop-shadow(0 20px 30px rgba(0,0,0,.6));}
+  .stat{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:1rem;padding:1.25rem 1.5rem;
+  }
+  .gallery-item{overflow:hidden;border-radius:1.25rem;position:relative;}
+  .gallery-item .overlay{
+    position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.7));
+    display:flex;align-items:flex-end;padding:1.25rem;color:#fff;
+    font-family:'Playfair Display',serif;font-size:1.1rem;
+    opacity:0;transition:opacity .4s ease;
+  }
+  .gallery-item:hover .overlay{opacity:1;}
+  .waterfall-lines{
+    background:
+      linear-gradient(180deg, transparent 0%, rgba(200,230,255,.05) 20%, rgba(200,230,255,.1) 50%, rgba(200,230,255,.05) 80%, transparent 100%);
+  }
+  .waterfall-stream{
+    position:absolute;left:50%;transform:translateX(-50%);top:0;bottom:0;
+    width:40%;
+    background:repeating-linear-gradient(180deg, rgba(180,220,255,.15) 0 2px, transparent 2px 18px);
+    animation:flow 1.5s linear infinite;
+    mask-image:linear-gradient(180deg, transparent, black 20%, black 80%, transparent);
+    -webkit-mask-image:linear-gradient(180deg, transparent, black 20%, black 80%, transparent);
+    filter:blur(.5px);
+  }
+  @keyframes flow{to{background-position:0 40px;}}
+  .mist{
+    position:absolute;bottom:5%;left:50%;transform:translateX(-50%);
+    width:60%;height:60px;border-radius:50%;
+    background:radial-gradient(ellipse at center, rgba(255,255,255,.35), transparent 70%);
+    filter:blur(20px);animation:mist 6s ease-in-out infinite;
+  }
+  @keyframes mist{0%,100%{opacity:.4;transform:translateX(-50%) scale(1)}50%{opacity:.7;transform:translateX(-50%) scale(1.15)}}
+  footer a:hover{color:var(--gold);}
+  .hamburger span{display:block;width:22px;height:2px;background:#fff;margin:4px 0;transition:.3s;}
+  .hamburger.active span:nth-child(1){transform:translateY(6px) rotate(45deg);}
+  .hamburger.active span:nth-child(2){opacity:0;}
+  .hamburger.active span:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+  @media (max-width:768px){
+    .mountains svg{min-width:120%;}
+  }
+</style>
+</head>
+<body class="grain">
+
+<!-- NAVIGATION -->
+<header class="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-[#0f1510]/70 border-b border-white/5">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 py-4 flex items-center justify-between">
+    <a href="#top" class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-full flex items-center justify-center" style="background:linear-gradient(135deg,var(--moss),var(--leaf))">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f7f3ec" stroke-width="2"><path d="M12 2L3 14h18L12 2z"/><path d="M5 14v8h14v-8"/></svg>
+      </div>
+      <div>
+        <div class="serif text-lg leading-none">Жайлоо</div>
+        <div class="text-[10px] tracking-[.25em] text-[var(--gold)]">ES ALUU JAJ</div>
+      </div>
+    </a>
+    <nav class="hidden md:flex items-center gap-8 text-sm">
+      <a class="nav-link" href="#about">Жай жөнүндө</a>
+      <a class="nav-link" href="#yurts">Боз үйлөр</a>
+      <a class="nav-link" href="#tapchan">Тапчандар</a>
+      <a class="nav-link" href="#kitchen">Кухня</a>
+      <a class="nav-link" href="#waterfall">Шаркыратма</a>
+      <a class="nav-link" href="#prices">Баалар</a>
+      <a class="nav-link" href="#contact">Байланыш</a>
+    </nav>
+    <div class="hidden md:block">
+      <button onclick="openModal()" class="btn-primary px-5 py-2.5 rounded-full text-sm">Ээелеп коюу</button>
+    </div>
+    <button class="hamburger md:hidden" id="burger" aria-label="menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div id="mobileNav" class="md:hidden hidden border-t border-white/5 bg-[#0f1510]/95">
+    <div class="px-5 py-4 flex flex-col gap-3 text-sm">
+      <a href="#about" class="py-2">Жай жөнүндө</a>
+      <a href="#yurts" class="py-2">Боз үйлөр</a>
+      <a href="#tapchan" class="py-2">Тапчандар</a>
+      <a href="#kitchen" class="py-2">Кухня</a>
+      <a href="#waterfall" class="py-2">Шаркыратма</a>
+      <a href="#prices" class="py-2">Баалар</a>
+      <a href="#contact" class="py-2">Байланыш</a>
+      <button onclick="openModal()" class="btn-primary px-5 py-2.5 rounded-full text-sm mt-2">Ээелеп коюу</button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section id="top" class="hero-bg relative min-h-screen flex items-center pt-28 pb-20 overflow-hidden">
+  <!-- Mountains silhouette -->
+  <div class="mountains opacity-60">
+    <svg viewBox="0 0 1600 500" preserveAspectRatio="none" class="w-full h-full">
+      <defs>
+        <linearGradient id="mg1" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="#2a3a2c"/>
+          <stop offset="100%" stop-color="#0f1510"/>
+        </linearGradient>
+        <linearGradient id="mg2" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="#1a241c"/>
+          <stop offset="100%" stop-color="#0c110d"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,500 L0,280 L120,180 L240,260 L360,120 L520,250 L680,90 L840,220 L1000,140 L1180,260 L1340,180 L1480,240 L1600,200 L1600,500 Z" fill="url(#mg2)"/>
+      <path d="M0,500 L0,360 L180,290 L320,340 L500,280 L660,360 L820,300 L1000,370 L1180,300 L1340,360 L1500,310 L1600,340 L1600,500 Z" fill="url(#mg1)"/>
+    </svg>
+  </div>
+  <!-- Sun -->
+  <div class="absolute top-24 right-[15%] w-40 h-40 rounded-full float-slow" style="background:radial-gradient(circle,#f5d99a,#d8a85d 60%, transparent 70%); filter:blur(2px); opacity:.6;"></div>
+
+  <div class="relative max-w-7xl mx-auto px-5 md:px-8 w-full">
+    <div class="grid md:grid-cols-12 gap-10 items-center">
+      <div class="md:col-span-7">
+        <div class="tag mb-6 md:mb-8"><span class="dot"></span>Боз үйлөр · Шаркыратма · Жайлоо</div>
+        <h1 class="text-5xl md:text-7xl lg:text-8xl font-black leading-[.95] mb-6">
+          Табияттын <br/>
+          <span style="background:linear-gradient(135deg,#f5d99a,#d8a85d,#b9572a);-webkit-background-clip:text;background-clip:text;color:transparent;">кучагында</span><br/>
+          эс алуу.
+        </h1>
+        <p class="text-base md:text-lg text-white/70 max-w-xl mb-8 leading-relaxed">
+          8 боз үй, 2 тапчан, жабдылган кухня жана шаркыратмага чейин бир нече кадам. Шашлык мангалы, жаңы аба, жылдыздуу түндөр — баары бир жерде.
+        </p>
+        <div class="flex flex-wrap gap-3 md:gap-4 mb-10">
+          <button onclick="openModal()" class="btn-primary px-7 py-3.5 rounded-full">Ээелеп коюу</button>
+          <a href="#prices" class="btn-ghost px-7 py-3.5 rounded-full">Бааларды көрүү</a>
+        </div>
+        <div class="grid grid-cols-3 gap-3 md:gap-4 max-w-lg">
+          <div class="stat"><div class="serif text-2xl md:text-3xl text-[var(--gold)]">8</div><div class="text-xs text-white/60 mt-1">Боз үй</div></div>
+          <div class="stat"><div class="serif text-2xl md:text-3xl text-[var(--gold)]">2</div><div class="text-xs text-white/60 mt-1">Тапчан</div></div>
+          <div class="stat"><div class="serif text-2xl md:text-3xl text-[var(--gold)]">5м</div><div class="text-xs text-white/60 mt-1">Шаркыратмага</div></div>
+        </div>
+      </div>
+
+      <!-- Yurt illustration -->
+      <div class="md:col-span-5 float-slow">
+        <svg class="yurt-svg w-full max-w-md mx-auto" viewBox="0 0 400 340" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="yBody" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#f0e4cf"/>
+              <stop offset="100%" stop-color="#b99a6e"/>
+            </linearGradient>
+            <linearGradient id="yRoof" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#8b4a2b"/>
+              <stop offset="100%" stop-color="#5c2e1a"/>
+            </linearGradient>
+            <radialGradient id="smokeG" cx="50%" cy="0%">
+              <stop offset="0%" stop-color="#fff" stop-opacity=".5"/>
+              <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="grassG" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#3d5a3a"/>
+              <stop offset="100%" stop-color="#1a2a1a"/>
+            </linearGradient>
+          </defs>
+          <!-- ground -->
+          <ellipse cx="200" cy="305" rx="180" ry="20" fill="url(#grassG)"/>
+          <!-- yurt body -->
+          <path d="M70,240 Q70,170 200,170 Q330,170 330,240 L330,295 L70,295 Z" fill="url(#yBody)"/>
+          <!-- pattern band -->
+          <rect x="70" y="230" width="260" height="18" fill="#b9572a" opacity=".85"/>
+          <g fill="#f5d99a">
+            <circle cx="95" cy="239" r="3"/><circle cx="130" cy="239" r="3"/><circle cx="165" cy="239" r="3"/>
+            <circle cx="200" cy="239" r="3"/><circle cx="235" cy="239" r="3"/><circle cx="270" cy="239" r="3"/><circle cx="305" cy="239" r="3"/>
+          </g>
+          <!-- roof -->
+          <path d="M70,240 L200,90 L330,240 Z" fill="url(#yRoof)"/>
+          <!-- tundyuk -->
+          <ellipse cx="200" cy="95" rx="28" ry="8" fill="#2a1a10"/>
+          <ellipse cx="200" cy="93" rx="24" ry="6" fill="#d8a85d"/>
+          <!-- smoke -->
+          <path d="M195,90 Q185,50 205,25 Q225,5 195,-30" stroke="url(#smokeG)" stroke-width="18" fill="none" stroke-linecap="round" opacity=".7"/>
+          <!-- door -->
+          <path d="M175,295 L175,230 Q175,215 200,215 Q225,215 225,230 L225,295 Z" fill="#2a1a10"/>
+          <path d="M182,295 L182,232 Q182,222 200,222 Q218,222 218,232 L218,295" fill="none" stroke="#d8a85d" stroke-width="1.5"/>
+          <!-- small grass -->
+          <g stroke="#6b8f5e" stroke-width="1.2" fill="none">
+            <path d="M50,300 Q55,290 60,300"/>
+            <path d="M340,300 Q345,288 350,300"/>
+            <path d="M30,305 Q35,295 40,305"/>
+            <path d="M360,305 Q365,293 370,305"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 hidden md:flex items-center gap-2 text-xs text-white/50">
+      <span>Төмөн сүрүңүз</span>
+      <div class="w-6 h-px bg-white/30"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="py-24 md:py-32 relative">
+  <div class="max-w-7xl mx-auto px-5 md:px-8">
+    <div class="grid md:grid-cols-12 gap-10 md:gap-16 items-start">
+      <div class="md:col-span-5 reveal">
+        <div class="tag mb-4"><span class="dot"></span>Биз жөнүндө</div>
+        <h2 class="serif text-4xl md:text-6xl leading-[1.05] mb-6">Тоолордун<br/>тынымсыз<br/><span style="color:var(--gold)">ырлары.</span></h2>
+      </div>
+      <div class="md:col-span-7 reveal">
+        <p class="text-lg text-white/75 leading-relaxed mb-5">
+          «Жайлоо» эс алуу жайы — шаркыратманын жанындагы токойлуу капчыгайда жайгашкан. Биз салттуу боз үйлөрдү заманбап ыңгайлуулуктар менен айкалыштырдык: таза төшөк, жылуу жууркан, электр жарыгы жана жабдылган кухня.
+        </p>
+        <p class="text-lg text-white/75 leading-relaxed mb-8">
+          Коноктор өздөрүнүн продуктасын алып келип, кухняда өз алдынча тамак жасаса болот же биздин ашпозчулар даярдап беришет. Кечинде мангалда шашлык бышырып, жылдыздарды санайсыз.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <span class="chip">🏔 Тоо абасы</span>
+          <span class="chip">💧 Шаркыратма</span>
+          <span class="chip">🔥 Мангал</span>
+          <span class="chip">🍳 Кухня</span>
+          <span class="chip">⚡ Жарык</span>
+          <span class="chip">🛏 Таза төшөк</span>
+          <span class="chip">📶 Wi-Fi</span>
+          <span class="chip">🅿️ Унаа токтотуу</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-5xl mx-auto"></div>
+
+<!-- YURTS -->
+<section id="yurts" class="py-24 md:py-32">
+  <div class="max-w-7xl mx-auto px-5 md:px-8">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-14 reveal">
+      <div>
+        <div class="tag mb-4"><span class="dot"></span>Боз үйлөр</div>
+        <h2 class="serif text-4xl md:text-6xl leading-[1.05]">8 боз үй —<br/>ар бири өзүнчө<br/>дүйнө.</h2>
+      </div>
+      <p class="text-white/65 max-w-sm">
+        Ар бир боз үй 4–6 кишилик, жылуу кийиз менен капталган. Ичинде төшөк, үстөл, отургучтар, жарык жана коопсуз кутуча бар.
+      </p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- yurt card -->
+      <div class="card rounded-2xl p-6 reveal">
+        <div class="aspect-square rounded-xl mb-5 flex items-center justify-center relative overflow-hidden" style="background:linear-gradient(135deg,#3d5a3a,#1a2a1a)">
+          <svg viewBox="0 0 100 100" width="80%">
+            <path d="M15,70 Q15,45 50,45 Q85,45 85,70 L85,85 L15,85 Z" fill="#d9c3a0"/>
+            <path d="M15,70 L50,25 L85,70 Z" fill="#8b4a2b"/>
+            <ellipse cx="50" cy="27" rx="8" ry="3" fill="#d8a85d"/>
+            <rect x="44" y="75" width="12" height="10" fill="#2a1a10"/>
+          </svg>
+          <div class="absolute top-3 right-3 chip">4–6 адам</div>
+        </div>
+        <h3 class="serif text-xl mb-2">Алтын боз үй</h3>
+        <p class="text-sm text-white/60 mb-4">Чоңдук, кенен, үй-бүлө үчүн ылайыктуу.</p>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-white/50">от</span>
+          <span class="text-[var(--gold)] serif text-lg">VIP</span>
+        </div>
+      </div>
+      <div class="card rounded-2xl p-6 reveal">
+        <div class="aspect-square rounded-xl mb-5 flex items-center justify-center relative overflow-hidden" style="background:linear-gradient(135deg,#3d5a3a,#1a2a1a)">
+          <svg viewBox="0 0 100 100" width="80%">
+            <path d="M15,70 Q15,45 50,45 Q85,45 85,70 L85,85 L15,85 Z" fill="#e7d6b5"/>
+            <path d="M15,70 L50,25 L85,70 Z" fill="#5c2e1a"/>
+            <ellipse cx="50" cy="27" rx="8" ry="3" fill="#d8a85d"/>
+            <rect x="44" y="75" width="12" height="10" fill="#2a1a10"/>
+          </svg>
+          <div class="absolute top-3 right-3 chip">4 адам</div>
+        </div>
+        <h3 class="serif text-xl mb-2">Күмүш боз үй</h3>
+        <p class="text-sm text-white/60 mb-4">Тынч жайгашкан, жубайлар үчүн ыңгайлуу.</p>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-white/50">от</span>
+          <span class="text-[var(--gold)] serif text-lg">Стандарт</span>
+        </div>
+      </div>
+      <div class="card rounded-2xl p-6 reveal">
+        <div class="aspect-square rounded-xl mb-5 flex items-center justify-center relative overflow-hidden" style="background:linear-gradient(135deg,#3d5a3a,#1a2a1a)">
+          <svg viewBox="0 0 100 100" width="80%">
+            <path d="M15,70 Q15,45 50,45 Q85,45 85,70 L85,85 L15,85 Z" fill="#c9b48e"/>
+            <path d="M15,70 L50,25 L85,70 Z" fill="#6b3a22"/>
+            <ellipse cx="50" cy="27" rx="8" ry="3" fill="#d8a85d"/>
+            <rect x="44" y="75" width="12" height="10" fill="#2a1a10"/>
+          </svg>
+          <div class="absolute top-3 right-3 chip">6 адам</div>
+        </div>
+        <h3 class="serif text-xl mb-2">Жашыл боз үй</h3>
+        <p class="text-sm text-white/60 mb-4">Токойго жакын, чоң компанияларга.</p>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-white/50">от</span>
+          <span class="text-[var(--gold)] serif text-lg">Family</span>
+        </div>
+      </div>
+      <div class="card rounded-2xl p-6 reveal">
+        <div class="aspect-square rounded-xl mb-5 flex items-center justify-center relative overflow-hidden" style="background:linear-gradient(135deg,#3d5a3a,#1a2a1a)">
+          <svg viewBox="0 0 100 100" width="80%">
+            <path d="M15,70 Q15,45 50,45 Q85,45 85,70 L85,85 L15,85 Z" fill="#ddd0b0"/>
+            <path d="M15,70 L50,25 L85,70 Z" fill="#7a4328"/>
+            <ellipse cx="50" cy="27" rx="8" ry="3" fill="#d8a85d"/>
+            <rect x="44" y="75" width="12" height="10" fill="#2a1a10"/>
+          </svg>
+          <div class="absolute top-3 right-3 chip">4 адам</div>
+        </div>
+        <h3 class="serif text-xl mb-2">Жылдыз боз үй</h3>
+        <p class="text-sm text-white/60 mb-4">Түндүктөн жылдыз көрүнөт.</p>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-white/50">от</span>
+          <span class="text-[var(--gold)] serif text-lg">Romantic</span>
+        </div>
+      </div>
+    </div>
+    <p class="text-center text-white/50 text-sm mt-8">+ дагы 4 окшош боз үй — бардыгы 8. Ээлөө үчүн байланышыңыз.</p>
+  </div>
+</section>
+
+<!-- TAPCHAN -->
+<section id="tapchan" class="py-24 md:py-32 relative" style="background:linear-gradient(180deg,transparent, rgba(61,90,58,.15), transparent)">
+  <div class="max-w-7xl mx-auto px-5 md:px-8">
+    <div class="grid md:grid-cols-12 gap-12 items-center">
+      <div class="md:col-span-6 reveal">
+        <div class="aspect-[4/3] rounded-3xl relative overflow-hidden" style="background:linear-gradient(135deg,#2a3a2c,#0f1510)">
+          <svg viewBox="0 0 400 300" class="w-full h-full">
+            <!-- trees background -->
+            <g opacity=".6">
+              <path d="M40,160 L60,100 L80,160 Z" fill="#3d5a3a"/>
+              <path d="M90,180 L120,110 L150,180 Z" fill="#2a4028"/>
+              <path d="M320,170 L350,105 L380,170 Z" fill="#3d5a3a"/>
+            </g>
+            <!-- tapchan platform -->
+            <rect x="80" y="180" width="240" height="20" fill="#8b4a2b"/>
+            <rect x="80" y="200" width="240" height="40" fill="#5c2e1a"/>
+            <!-- legs -->
+            <rect x="90" y="240" width="12" height="35" fill="#3a1d10"/>
+            <rect x="298" y="240" width="12" height="35" fill="#3a1d10"/>
+            <!-- table cloth / cushions -->
+            <rect x="100" y="168" width="200" height="14" fill="#d9c3a0"/>
+            <rect x="110" y="156" width="60" height="16" fill="#b9572a" rx="3"/>
+            <rect x="230" y="156" width="60" height="16" fill="#b9572a" rx="3"/>
+            <!-- tea set -->
+            <circle cx="200" cy="160" r="6" fill="#d8a85d"/>
+            <rect x="195" y="154" width="10" height="3" fill="#8b4a2b"/>
+            <!-- rug pattern -->
+            <g stroke="#d8a85d" stroke-width="1" fill="none">
+              <path d="M90,188 L310,188"/>
+              <path d="M90,192 L310,192"/>
+            </g>
+            <!-- grass -->
+            <ellipse cx="200" cy="278" rx="180" ry="12" fill="#1a2a1a"/>
+          </svg>
+          <div class="absolute top-5 left-5 chip">2 даана</div>
+        </div>
+      </div>
+      <div class="md:col-span-6 reveal">
+        <div class="tag mb-4"><span class="dot"></span>Тапчандар</div>
+        <h2 class="serif text-4xl md:text-5xl leading-[1.1] mb-6">Көлөкөдө чай, тоонун<br/>абасы менен.</h2>
+        <p class="text-white/70 leading-relaxed mb-6">
+          Эки чоң тапчан дарактардын арасында жайгашкан. Чай ичип, китеп окуп же жөн гана тынчтыктан ырахат аласыз. Тапчандарды алдын ала ээлеп коюуга болот — сааттап же күндүк.
+        </p>
+        <ul class="space-y-3 text-white/75">
+          <li class="flex gap-3"><span class="text-[var(--gold)]">✓</span> 6–8 адамга ылайыктуу</li>
+          <li class="flex gap-3"><span class="text-[var(--gold)]">✓</span> Көлөкө жана жел</li>
+          <li class="flex gap-3"><span class="text-[var(--gold)]">✓</span> Көрпө жана жаздыктар</li>
+          <li class="flex gap-3"><span class="text-[var(--gold)]">✓</span> Чай столу</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KITCHEN -->
+<section id="kitchen" class="py-24 md:py-32">
+  <div class="max-w-7xl mx-auto px-5 md:px-8">
+    <div class="text-center mb-14 reveal">
+      <div class="tag mb-4 justify-center inline-flex"><span class="dot"></span>Кухня</div>
+      <h2 class="serif text-4xl md:text-6xl leading-[1.05]">Өзүңүр бышырасызбы —<br/><span style="color:var(--gold)">же биз бышырып беребизби?</span></h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="card rounded-3xl p-8 md:p-10 reveal">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style="background:linear-gradient(135deg,var(--leaf),var(--moss))">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 7h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </div>
+        <h3 class="serif text-2xl mb-3">Өз продуктасы менен</h3>
+        <p class="text-white/65 leading-relaxed mb-5">
+          Базардан сатып алган же үйдөн алып келген продуктуларыңызды толук жабдылган кухняда бышыра аласыз. Плитка, меш, казан, табактар, бычактар, муздаткыч — баары бар.
+        </p>
+        <ul class="space-y-2 text-sm text-white/70">
+          <li>🔥 Газ жана электр плитасы</li>
+          <li>🍲 Казан, табак, кастрюль</li>
+          <li>❄️ Муздаткыч</li>
+          <li>🍽 Идиш-аяк жана ашкана буюмдары</li>
+          <li>🚰 Ысык жана муздак суу</li>
+        </ul>
+        <div class="mt-6 pt-6 border-t border-white/10 flex items-center justify-between">
+          <span class="text-white/50 text-sm">Колдонуу</span>
+          <span class="serif text-2xl text-[var(--gold)]">Бекер</span>
+        </div>
+      </div>
+
+      <div class="card rounded-3xl p-8 md:p-10 reveal" style="background:linear-gradient(180deg,rgba(185,87,42,.12),rgba(255,255,255,.01))">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style="background:linear-gradient(135deg,var(--gold),var(--rust))">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1a120a" stroke-width="2"><path d="M12 2L4 7v10l8 5 8-5V7l-8-5z"/><path d="M12 12L4 7"/><path d="M12 12l8-5"/><path d="M12 12v10"/></svg>
+        </div>
+        <h3 class="serif text-2xl mb-3">Даяр тамак буйрутмасы</h3>
+        <p class="text-white/65 leading-relaxed mb-5">
+          Эгер эс алууну гана кааласаңыз — ашпозчуларыбыз кыргыз улуттук тамактарын, шорпо, манты, лагман, куурдак ж.б. даярдап беришет. Буйрутманы алдын ала кабыл алабыз.
+        </p>
+        <ul class="space-y-2 text-sm text-white/70">
+          <li>🥘 Бешбармак, куурдак, шорпо</li>
+          <li>🥟 Манты, чүчпара, самса</li>
+          <li>🍖 Шашлык (коз, уй, тоок)</li>
+          <li>🫖 Кымыз, чай, компот</li>
+          <li>🎉 Той жана мааракелер үчүн меню</li>
+        </ul>
+        <div class="mt-6 pt-6 border-t border-white/10">
+          <button onclick="openModal()" class="btn-primary px-6 py-3 rounded-full text-sm">Менюну суроо</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-5xl mx-auto"></div>
+
+<!-- WATERFALL -->
+<section id="waterfall" class="py-24 md:py-32">
+  <div class="max-w-7xl mx-auto px-5 md:px-8">
+    <div class="grid md:grid-cols-12 gap-12 items-center">
+      <div class="md:col-span-5 order-2 md:order-1 reveal">
+        <div class="tag mb-4"><span class="dot"></span>Шаркыратма</div>
+        <h2 class="serif text-4xl md:text-5xl leading-[1.1] mb-6">Кол алысыраак <br/>жерде — <span style="color:var(--gold)">шаркыратма.</span></h2>
+        <p class="text-white/70 leading-relaxed mb-6">
+          Биздин жайдан 5 мүнөттүк жөө басыкта тоодон түшкөн шаркыратма бар. Суунун дүңгүрөгү, жаңырган аскалар, туман — жаныңызды тазалайт. Жайында чөмүлүүгө да болот.
+        </p>
+        <div class="grid grid-cols-2 gap-3 mt-8">
+          <div class="stat"><div class="text-xs text-white/50 mb-1">Аралык</div><div class="serif text-2xl">350м</div></div>
+          <div class="stat"><div class="text-xs text-white/50 mb-1">Бийиктик</div><div class="serif text-2xl">~12м</div></div>
+          <div class="stat"><div class="text-xs text-white/50 mb-1">Жол убактысы</div><div class="serif text-2xl">5 мүн</div></div>
+          <div class="stat"><div class="text-xs text-white/50 mb-1">Чөмүлүү</div><div class="serif text-2xl">Жай</div></div>
+        </div>
+      </div>
+      <div class="md:col-span-7 order-1 md:order-2 reveal">
+        <div class="aspect-[4/5] md:aspect-[16/11] rounded-3xl relative overflow-hidden" style="background:linear-gradient(180deg,#1e3428 0%, #0f1f17 100%)">
+          <!-- cliffs -->
+          <svg viewBox="0 0 400 400" class="absolute inset-0 w-full h-full">
+            <path d="M0,0 L0,400 L120,400 L140,300 L170,250 L175,100 L160,50 L100,0 Z" fill="#2a241c"/>
+            <path d="M400,0 L400,400 L280,400 L260,300 L230,250 L225,100 L240,50 L300,0 Z" fill="#2a241c"/>
+            <path d="M0,60 L80,30 L120,70 L100,0 L0,0 Z" fill="#1a1510" opacity=".6"/>
+            <path d="M400,60 L320,30 L280,70 L300,0 L400,0 Z" fill="#1a1510" opacity=".6"/>
+            <!-- moss -->
+            <path d="M130,120 Q140,140 135,160 L125,160 Q128,140 120,120 Z" fill="#3d5a3a"/>
+            <path d="M270,140 Q280,160 275,180 L265,180 Q268,160 260,140 Z" fill="#3d5a3a"/>
+            <!-- pool -->
+            <ellipse cx="200" cy="360" rx="140" ry="30" fill="#2d4a5c"/>
+            <ellipse cx="200" cy="355" rx="120" ry="15" fill="#4a7a95" opacity=".5"/>
+          </svg>
+          <!-- falling water -->
+          <div class="waterfall-stream"></div>
+          <div class="mist"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MANGAL -->
+<section id="mangal" class="py-20 md:py-28">
+  <div class="max-w-7xl mx-auto px-5 md:px-8">
+    <div class="rounded-3xl p-8 md:p-14 relative overflow-hidden" style="background:linear-gradient(135deg,#3a1d10,#1a0f08);border:1px solid rgba(217,168,93,.25)">
+      <div class="grid md:grid-cols-12 gap-10 items-center relative z-10">
+        <div class="md:col-span-7">
+          <div class="tag mb-4"><span class="dot"></span>Мангал</div>
+          <h2 class="serif text-3xl md:text-5xl leading-[1.1] mb-5">Отту жандырып, <br/>шашлык жасайлы.</h2>
+          <p class="text-white/75 leading-relaxed mb-6 max-w-xl">
+            Ар бир боз үйдүн жанында жеке мангал зонасы бар. Отун, көмүр, шиштер, тор жана кол каптар берилет. Кааласаңыз маринаддалган этти бизден алсаңыз болот.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="chip">🪵 Отун</span>
+            <span class="chip">🔥 Көмүр</span>
+            <span class="chip">🍢 Шиштер</span>
+            <span class="chip">🧤 Кол кап</span>
+            <span class="chip">🥩 Эт сатуу</span>
+          </div>
+        </div>
+        <div class="md:col-span-5 flex justify-center">
+          <svg viewBox="0 0 300 260" class="w-full max-w-xs">
+            <!-- fire -->
+            <path d="M110,140 Q130,90 150,120 Q170,80 180,130 Q200,100 195,145 Z" fill="#d8a85d" opacity=".9"/>
+            <path d="M125,140 Q140,110 155,130 Q170,100 180,140 Z" fill="#b9572a"/>
+            <path d="M140,140 Q150,125 160,140 Z" fill="#f5d99a"/>
+            <!-- smoke -->
+            <path d="M150,90 Q140,60 155,40 Q170,20 160,-5" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".3"/>
+            <path d="M170,95 Q180,65 165,40" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".2"/>
+            <!-- grill bars -->
+            <g stroke="#2a1a10" stroke-width="2">
+              <line x1="80" y1="150" x2="220" y2="150"/>
+              <line x1="82" y1="156" x2="222" y2="156"/>
+            </g>
+            <!-- skewers -->
+            <g>
+              <line x1="90" y1="148" x2="160" y2="148" stroke="#c4a070" stroke-width="1.5"/>
+              <circle cx="105" cy="146" r="3.5" fill="#8b4a2b"/>
+              <circle cx="118" cy="146" r="3.5" fill="#6b3a22"/>
+              <circle cx="131" cy="146" r="3.5" fill="#8b4a2b"/>
+              <circle cx="144" cy="146" r="3.5" fill="#6b3a22"/>
+
+              <line x1="110" y1="154" x2="200" y2="154" stroke="#c4a070" stroke-width="1.5"/>
+              <circle cx="125" cy="152" r="3.5" fill="#b9572a"/>
+              <circle cx="142" cy="152" r="3.5" fill="#8b4a2b"/>
+              <circle cx="159" cy="152" r="3.5" fill="#b9572a"/>
+              <circle cx="176" cy="152" r="3.5" fill="#8b4a2b"/>
+            </g>
+            <!-- mangal body -->
+            <path d="M70,160 L230,160 L220,200 L80,200 Z" fill="#1a1a1a"/>
+            <path d="M70,160 L230,160 L228,170 L72,170 Z" fill="#333"/>
+            <!-- legs -->
+            <rect x="95" y="200" width="5" height="40" fill="#1a1a1a"/>
+            <rect x="200" y="200" width="5" height="40" fill="#1a1a1a"/>
+            <!-- base -->
+            <rect x="70" y="240" width="160" height="6" rx="3" fill="#0a0a0a"/>
+            <!-- sparks -->
+            <circle cx="130" cy="110" r="1.5" fill="#f5d99a"/>
+            <circle cx="175" cy="100" r="1" fill="#f5d99a"/>
+            <circle cx="120" cy="80" r="1.2" fill="#f5d99a"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICES -->
+<section id="prices" class="py-24 md:py-32">
+  <div class="max-w-7xl mx-auto px-5 md:px-8">
+    <div class="text-center mb-14 reveal">
+      <div class="tag mb-4 justify-center inline-flex"><span class="dot"></span>Баалар</div>
+      <h2 class="serif text-4xl md:text-6xl leading-[1.05]">Ачык <span style="color:var(--gold)">баалар.</span></h2>
+      <p class="text-white/60 mt-4 max-w-xl mx-auto">Сааттап же суткалап — кандай ыңгайлуу болсо ошондой тандай аласыз.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <!-- Yurt price -->
+      <div class="price-card rounded-3xl p-8 reveal">
+        <div class="flex items-center justify-between mb-6">
+          <span class="chip">Боз үй</span>
+          <span class="text-xs text-white/40">1 үй · 4–6 адам</span>
+        </div>
+        <h3 class="serif text-3xl mb-8">Боз үй</h3>
+        <div class="space-y-5">
+          <div>
+            <div class="text-white/50 text-sm mb-1">Саатына</div>
+            <div class="flex items-baseline gap-2">
+              <span class="serif text-5xl text-[var(--gold)]">800</span>
+              <span class="text-white/60">сом</span>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div>
+            <div class="text-white/50 text-sm mb-1">Суткасына (24 саат)</div>
+            <div class="flex items-baseline gap-2">
+              <span class="serif text-5xl text-[var(--gold)]">8 000</span>
+              <span class="text-white/60">сом</span>
+            </div>
+            <div class="text-xs text-white/40 mt-1">Экономиңиз ~24%</div>
+          </div>
+        </div>
+        <ul class="mt-8 space-y-2 text-sm text-white/70">
+          <li>✓ Таза төшөк + жууркан</li>
+          <li>✓ Жарык + кубаттандыргыч</li>
+          <li>✓ Мангал зонасы</li>
+          <li>✓ Кухняга кирүү</li>
+        </ul>
+        <button onclick="openModal('Боз үй')" class="btn-primary w-full mt-8 py-3 rounded-full">Ээелеп коюу</button>
+      </div>
+
+      <!-- Tapchan price -->
+      <div class="price-card rounded-3xl p-8 reveal" style="background:linear-gradient(160deg, rgba(185,87,42,.25), rgba(15,21,16,.5));border-color:rgba(185,87,42,.4)">
+        <div class="flex items-center justify-between mb-6">
+          <span class="chip" style="background:rgba(185,87,42,.2);border-color:rgba(185,87,42,.4);color:#f5d99a">Хит</span>
+          <span class="text-xs text-white/40">6–8 адам</span>
+        </div>
+        <h3 class="serif text-3xl mb-8">Тапчан</h3>
+        <div class="space-y-5">
+          <div>
+            <div class="text-white/50 text-sm mb-1">Саатына</div>
+            <div class="flex items-baseline gap-2">
+              <span class="serif text-5xl" style="color:#f5d99a">500</span>
+              <span class="text-white/60">сом</span>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div>
+            <div class="text-white/50 text-sm mb-1">Суткасына</div>
+            <div class="flex items-baseline gap-2">
+              <span class="serif text-5xl" style="color:#f5d99a">4 500</span>
+              <span class="text-white/60">сом</span>
+            </div>
+            <div class="text-xs text-white/40 mt-1">Той-маараке үчүн ыңгайлуу</div>
+          </div>
+        </div>
+        <ul class="mt-8 space-y-2 text-sm text-white/70">
+          <li>✓ Көрпө + жаздыктар</li>
+          <li>✓ Чай столу</li>
+          <li>✓ Көлөкө жайгашуу</li>
+          <li>✓ Мангал жакын</li>
+        </ul>
+        <button onclick="openModal('Тапчан')" class="btn-primary w-full mt-8 py-3 rounded-full">Ээелеп коюу</button>
+      </div>
+
+      <!-- Day visit / Mangal -->
+      <div class="price-card rounded-3xl p-8 reveal">
+        <div class="flex items-center justify-between mb-6">
+          <span class="chip">Күндүк келүү</span>
+          <span class="text-xs text-white/40">мангал менен</span>
+        </div>
+        <h3 class="serif text-3xl mb-8">Шашлык пикник</h3>
+        <div class="space-y-5">
+          <div>
+            <div class="text-white/50 text-sm mb-1">Саатына</div>
+            <div class="flex items-baseline gap-2">
+              <span class="serif text-5xl text-[var(--gold)]">300</span>
+              <span class="text-white/60">сом</span>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div>
+            <div class="text-white/50 text-sm mb-1">Күндүк пакет (6 саат)</div>
+            <div class="flex items-baseline gap-2">
+              <span class="serif text-5xl text-[var(--gold)]">1 500</span>
+              <span class="text-white/60">сом</span>
+            </div>
+            <div class="text-xs text-white/40 mt-1">10 адамга чейин</div>
+          </div>
+        </div>
+        <ul class="mt-8 space-y-2 text-sm text-white/70">
+          <li>✓ Мангал + отун</li>
+          <li>✓ Шиштер, тор, кол кап</li>
+          <li>✓ Стол + орундуктар</li>
+          <li>✓ Шаркыратмага баруу</li>
+        </ul>
+        <button onclick="openModal('Шашлык пикник')" class="btn-primary w-full mt-8 py-3 rounded-full">Ээелеп коюу</button>
+      </div>
+    </div>
+
+    <div class="mt-10 p-6 rounded-2xl text-center text-sm text-white/60 border border-white/10">
+      * Баалар сезонго жараша өзгөрүшү мүмкүн. Майрам күндөрү жана жай айларында +15%. Точтуу баа үчүн бизге чалыңыз.
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY STRIP -->
+<section class="py-10 md:py-20">
+  <div class="max-w-7xl mx-auto px-5 md:px-8">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+      <div class="gallery-item aspect-square md:aspect-[4/5]">
+        <div class="w-full h-full" style="background:radial-gradient(circle at 30% 30%,#6b8f5e,#1a2a1a)"></div>
+        <div class="overlay">Тоо жолу</div>
+      </div>
+      <div class="gallery-item aspect-square md:aspect-[4/5] md:mt-8">
+        <div class="w-full h-full" style="background:radial-gradient(circle at 70% 40%,#d9c3a0,#5c2e1a)"></div>
+        <div class="overlay">Боз үй ичи</div>
+      </div>
+      <div class="gallery-item aspect-square md:aspect-[4/5]">
+        <div class="w-full h-full" style="background:radial-gradient(circle at 50% 50%,#4a7a95,#1a2a3a)"></div>
+        <div class="overlay">Шаркыратма</div>
+      </div>
+      <div class="gallery-item aspect-square md:aspect-[4/5] md:mt-8">
+        <div class="w-full h-full" style="background:radial-gradient(circle at 30% 60%,#b9572a,#1a0f08)"></div>
+        <div class="overlay">Шашлык</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="py-20 md:py-28">
+  <div class="max-w-4xl mx-auto px-5 md:px-8">
+    <div class="text-center mb-12 reveal">
+      <div class="tag justify-center inline-flex mb-4"><span class="dot"></span>Көп соролгон суроолор</div>
+      <h2 class="serif text-3xl md:text-5xl">Билгиңиз <span style="color:var(--gold)">келиши мүмкүн.</span></h2>
+    </div>
+    <div class="space-y-3">
+      <details class="card rounded-2xl p-5 md:p-6 reveal">
+        <summary class="flex items-center justify-between cursor-pointer">
+          <span class="serif text-lg">Кантип ээелейм?</span>
+          <span class="text-[var(--gold)]">+</span>
+        </summary>
+        <p class="mt-4 text-white/70 text-sm leading-relaxed">«Ээелеп коюу» баскычын басып форма толтуруңуз же түз телефонго чалыңыз. Биз 30 мүнөттө ырастайбыз.</p>
+      </details>
+      <details class="card rounded-2xl p-5 md:p-6 reveal">
+        <summary class="flex items-center justify-between cursor-pointer">
+          <span class="serif text-lg">Үй жаныбарлар менен келсем болобу?</span>
+          <span class="text-[var(--gold)]">+</span>
+        </summary>
+        <p class="mt-4 text-white/70 text-sm leading-relaxed">Ооба, 2 боз үй үй жаныбарларга уруксат берилген. Алдын ала эскертиңиз.</p>
+      </details>
+      <details class="card rounded-2xl p-5 md:p-6 reveal">
+        <summary class="flex items-center justify-between cursor-pointer">
+          <span class="serif text-lg">Шаркыратмага жетүү кыйынбы?</span>
+          <span class="text-[var(--gold)]">+</span>
+        </summary>
+        <p class="mt-4 text-white/70 text-sm leading-relaxed">Жок, жалпак жол менен 5 мүнөт. Балдар жана чоңдор үчүн да ылайыктуу.</p>
+      </details>
+      <details class="card rounded-2xl p-5 md:p-6 reveal">
+        <summary class="flex items-center justify-between cursor-pointer">
+          <span class="serif text-lg">Кыш айларында иштейсизби?</span>
+          <span class="text-[var(--gold)]">+</span>
+        </summary>
+        <p class="mt-4 text-white/70 text-sm leading-relaxed">Ооба, 4 боз үй меш менен жылытылат жана жыл бою иштейт.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="py-24 md:py-32">
+  <div class="max-w-6xl mx-auto px-5 md:px-8">
+    <div class="rounded-3xl p-8 md:p-14 relative overflow-hidden" style="background:linear-gradient(135deg,#1a2a1a,#0a1410);border:1px solid rgba(107,143,94,.3)">
+      <div class="grid md:grid-cols-2 gap-10 items-center">
+        <div class="reveal">
+          <div class="tag mb-4"><span class="dot"></span>Байланыш</div>
+          <h2 class="serif text-3xl md:text-5xl leading-[1.1] mb-6">Саякатыңызды <br/> <span style="color:var(--gold)">биз менен</span> баштаңыз.</h2>
+          <p class="text-white/65 leading-relaxed mb-8">
+            Суроолоруңуз болсо кайрылыңыз — биз жайгашууңузга жардам беребиз.
+          </p>
+          <div class="space-y-4 text-white/80">
+            <a href="tel:+996555123456" class="flex items-center gap-4 hover:text-[var(--gold)] transition">
+              <div class="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0" style="background:rgba(217,168,93,.15);border:1px solid rgba(217,168,93,.3)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </div>
+              <div>
+                <div class="text-xs text-white/50">Телефон</div>
+                <div>+996 (555) 123-456</div>
+              </div>
+            </a>
+            <a href="https://wa.me/996555123456" class="flex items-center gap-4 hover:text-[var(--gold)] transition">
+              <div class="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0" style="background:rgba(217,168,93,.15);border:1px solid rgba(217,168,93,.3)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.9-.4-1.7-1-2.5-1.8-.6-.6-1.1-1.4-1.5-2.2-.1-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.7-1-2.4-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.3A10 10 0 1 0 12 2z"/></svg>
+              </div>
+              <div>
+                <div class="text-xs text-white/50">WhatsApp</div>
+                <div>Жазыңыз — тез жооп беребиз</div>
+              </div>
+            </a>
+            <div class="flex items-center gap-4">
+              <div class="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0" style="background:rgba(217,168,93,.15);border:1px solid rgba(217,168,93,.3)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <div>
+                <div class="text-xs text-white/50">Дареги</div>
+                <div>Ысык-Көл областы, жайлоо капчыгайы</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form class="space-y-4 reveal" onsubmit="submitForm(event)">
+          <div>
+            <label class="text-xs text-white/50 tracking-wider uppercase">Атыңыз</label>
+            <input required type="text" class="w-full mt-2 bg-black/30 border border-white/10 rounded-xl px-4 py-3 focus:border-[var(--gold)] focus:outline-none transition" placeholder="Асан"/>
+          </div>
+          <div>
+            <label class="text-xs text-white/50 tracking-wider uppercase">Телефон</label>
+            <input required type="tel" class="w-full mt-2 bg-black/30 border border-white/10 rounded-xl px-4 py-3 focus:border-[var(--gold)] focus:outline-none transition" placeholder="+996"/>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-white/50 tracking-wider uppercase">Күнү</label>
+              <input required type="date" class="w-full mt-2 bg-black/30 border border-white/10 rounded-xl px-4 py-3 focus:border-[var(--gold)] focus:outline-none transition"/>
+            </div>
+            <div>
+              <label class="text-xs text-white/50 tracking-wider uppercase">Адам саны</label>
+              <input required type="number" min="1" class="w-full mt-2 bg-black/30 border border-white/10 rounded-xl px-4 py-3 focus:border-[var(--gold)] focus:outline-none transition" placeholder="4"/>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs text-white/50 tracking-wider uppercase">Кошумча</label>
+            <textarea rows="3" class="w-full mt-2 bg-black/30 border border-white/10 rounded-xl px-4 py-3 focus:border-[var(--gold)] focus:outline-none transition resize-none" placeholder="Боз үй керекпи, тапчан керекпи..."></textarea>
+          </div>
+          <button type="submit" class="btn-primary w-full py-3.5 rounded-full">Буйрутма жөнөтүү</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-white/5 py-10">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 flex flex-col md:flex-row gap-6 md:items-center md:justify-between">
+    <div>
+      <div class="serif text-xl">Жайлоо</div>
+      <div class="text-xs text-white/50 mt-1">© 2025 · Бардык укуктар корголгон</div>
+    </div>
+    <div class="flex flex-wrap gap-6 text-sm text-white/60">
+      <a href="#yurts">Боз үйлөр</a>
+      <a href="#prices">Баалар</a>
+      <a href="#waterfall">Шаркыратма</a>
+      <a href="#contact">Байланыш</a>
+    </div>
+    <div class="flex gap-3">
+      <a href="#" class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center hover:border-[var(--gold)] hover:text-[var(--gold)] transition">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 5.8a8.5 8.5 0 0 1-2.4.7 4.1 4.1 0 0 0 1.8-2.3 8.3 8.3 0 0 1-2.6 1 4.1 4.1 0 0 0-7 3.7A11.7 11.7 0 0 1 3 4.8a4.1 4.1 0 0 0 1.3 5.5 4 4 0 0 1-1.9-.5v.1a4.1 4.1 0 0 0 3.3 4 4.2 4.2 0 0 1-1.9.1 4.1 4.1 0 0 0 3.8 2.9A8.3 8.3 0 0 1 2 18.5a11.7 11.7 0 0 0 6.3 1.8c7.6 0 11.7-6.3 11.7-11.7v-.5A8.3 8.3 0 0 0 22 5.8z"/></svg>
+      </a>
+      <a href="#" class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center hover:border-[var(--gold)] hover:text-[var(--gold)] transition">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2 0 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.2.1 1.6.1 4.8s0 3.6-.1 4.8c0 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.2.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2 0-1.8-.2-2.2-.4a3.8 3.8 0 0 1-1.4-.9 3.8 3.8 0 0 1-.9-1.4c-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c0-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4 1.2-.1 1.6-.1 4.8-.1M12 0C8.7 0 8.3 0 7.1.1 5.8.1 5 .3 4.2.6c-.8.3-1.5.7-2.2 1.4C1.3 2.7.9 3.4.6 4.2.3 5 .1 5.8.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.1 1.3.3 2.1.6 2.9.3.8.7 1.5 1.4 2.2.7.7 1.4 1.1 2.2 1.4.8.3 1.6.5 2.9.6 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c1.3-.1 2.1-.3 2.9-.6.8-.3 1.5-.7 2.2-1.4.7-.7 1.1-1.4 1.4-2.2.3-.8.5-1.6.6-2.9.1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.1-1.3-.3-2.1-.6-2.9-.3-.8-.7-1.5-1.4-2.2C21.3 1.3 20.6.9 19.8.6 19 .3 18.2.1 16.9.1 15.7 0 15.3 0 12 0zm0 5.8A6.2 6.2 0 1 0 18.2 12 6.2 6.2 0 0 0 12 5.8zm0 10.2A4 4 0 1 1 16 12a4 4 0 0 1-4 4zm6.4-11.8a1.4 1.4 0 1 0 1.4 1.4 1.4 1.4 0 0 0-1.4-1.4z"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal" id="bookingModal" onclick="if(event.target===this)closeModal()">
+  <div class="bg-[#0f1510] border border-white/10 rounded-3xl max-w-md w-full p-8 relative">
+    <button onclick="closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/5">×</button>
+    <h3 class="serif text-2xl mb-2" id="modalTitle">Ээелеп коюу</h3>
+    <p class="text-sm text-white/60 mb-6">Буйрутмаңызды калтырыңыз — 30 мүнөттө байланышабыз.</p>
+    <form onsubmit="submitForm(event)" class="space-y-4">
+      <input required type="text" class="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 focus:border-[var(--gold)] focus:outline-none" placeholder="Атыңыз"/>
+      <input required type="tel" class="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 focus:border-[var(--gold)] focus:outline-none" placeholder="Телефон"/>
+      <div class="grid grid-cols-2 gap-3">
+        <input required type="date" class="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 focus:border-[var(--gold)] focus:outline-none"/>
+        <input required type="number" min="1" class="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 focus:border-[var(--gold)] focus:outline-none" placeholder="Адам"/>
+      </div>
+      <button class="btn-primary w-full py-3.5 rounded-full">Жиберүү</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Mobile nav
+  const burger = document.getElementById('burger');
+  const mobileNav = document.getElementById('mobileNav');
+  burger.addEventListener('click', () => {
+    burger.classList.toggle('active');
+    mobileNav.classList.toggle('hidden');
+  });
+  mobileNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    burger.classList.remove('active');
+    mobileNav.classList.add('hidden');
+  }));
+
+  // Modal
+  const modal = document.getElementById('bookingModal');
+  const modalTitle = document.getElementById('modalTitle');
+  function openModal(type){
+    modalTitle.textContent = type ? type + ' ээелеп коюу' : 'Ээелеп коюу';
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(){
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // Form
+  function submitForm(e){
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const original = btn.textContent;
+    btn.textContent = '✓ Жөнөтүлдү!';
+    btn.style.background = 'linear-gradient(135deg,#6b8f5e,#3d5a3a)';
+    btn.style.color = '#fff';
+    setTimeout(() => {
+      e.target.reset();
+      btn.textContent = original;
+      btn.style.background = '';
+      btn.style.color = '';
+      closeModal();
+    }, 2000);
+  }
+
+  // Reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('show'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
